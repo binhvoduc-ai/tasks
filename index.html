@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tasks</title>
+  <meta name="theme-color" content="#eef1f4">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    try {
+      var t = localStorage.getItem('tasks.v1.theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <header>
+    <h1>Tasks</h1>
+    <div class="tools">
+      <button type="button" id="installBtn" hidden>Cài lên máy</button>
+      <button type="button" id="themeBtn"></button>
+      <button type="button" id="manageBtn">Nhóm và sao lưu</button>
+      <button type="button" id="addBtn" class="primary" title="Phím N">Thêm việc <kbd>N</kbd></button>
+    </div>
+  </header>
+
+  <p id="warning" role="alert" hidden></p>
+  <nav id="filters" aria-label="Lọc theo nhóm việc"></nav>
+  <main id="list"></main>
+
+  <div id="toast" role="status" hidden>
+    <span id="toastText"></span>
+    <button type="button" id="undoBtn">Hoàn tác</button>
+    <i id="toastBar"></i>
+  </div>
+
+  <dialog id="taskDialog" aria-labelledby="taskDialogTitle">
+    <form id="taskForm" autocomplete="off">
+      <h2 id="taskDialogTitle">Thêm việc</h2>
+      <label>Nội dung
+        <input id="fTitle" required maxlength="500">
+      </label>
+      <label>Nhóm việc
+        <select id="fGroup"></select>
+      </label>
+      <fieldset>
+        <legend>Hạn</legend>
+        <div class="quick" id="quick">
+          <button type="button" data-quick="today18">Hôm nay 18 giờ</button>
+          <button type="button" data-quick="tomorrow9">Ngày mai 9 giờ</button>
+          <button type="button" data-quick="none">Không có hạn</button>
+        </div>
+        <div class="row">
+          <label>Ngày <input type="date" id="fDate"></label>
+          <label>Giờ (không bắt buộc) <input type="time" id="fTime"></label>
+        </div>
+      </fieldset>
+      <p class="error" id="fError" role="alert" hidden></p>
+      <div class="actions">
+        <button type="button" data-close>Đóng</button>
+        <button type="submit" class="primary" id="saveBtn">Thêm việc</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="snoozeDialog" aria-labelledby="snoozeTitle">
+    <h2 id="snoozeTitle">Dời lịch</h2>
+    <p id="snoozeTask" class="subject"></p>
+    <div class="stack">
+      <button type="button" data-snooze="tomorrow9">Ngày mai 9 giờ</button>
+      <button type="button" data-snooze="monday">Thứ Hai tới</button>
+      <button type="button" data-snooze="week">Một tuần nữa</button>
+      <button type="button" data-snooze="pick" id="pickBtn" aria-expanded="false">Chọn ngày</button>
+      <form id="pickForm" hidden>
+        <div class="row">
+          <label>Ngày <input type="date" id="pDate" required></label>
+          <label>Giờ (không bắt buộc) <input type="time" id="pTime"></label>
+        </div>
+        <button type="submit" class="primary">Dời lịch</button>
+      </form>
+      <button type="button" data-snooze="none">Bỏ hạn</button>
+    </div>
+    <div class="actions"><button type="button" data-close>Đóng</button></div>
+  </dialog>
+
+  <dialog id="manageDialog" aria-labelledby="manageTitle">
+    <h2 id="manageTitle">Nhóm việc</h2>
+    <ul id="groupList"></ul>
+    <form id="groupForm" class="inline" autocomplete="off">
+      <input id="newGroup" maxlength="40" placeholder="Tên nhóm mới" aria-label="Tên nhóm mới" required>
+      <button type="submit">Thêm nhóm</button>
+    </form>
+    <p class="error" id="gError" role="alert" hidden></p>
+    <h2>Sao lưu</h2>
+    <p class="note">Công việc chỉ lưu trên máy này. Thỉnh thoảng nên xuất file để giữ một bản dự phòng.</p>
+    <div class="inline">
+      <button type="button" id="exportBtn">Xuất file</button>
+      <button type="button" id="importBtn">Nhập file</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+    <div class="actions"><button type="button" data-close>Đóng</button></div>
+  </dialog>
+
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
